@@ -40,6 +40,18 @@ class mint61 {
     return lhs.v == rhs.v;
   }
   friend ostream& operator<<(ostream& os, mint61 x) { return os << x.v; }
+  constexpr mint61 pow(integral auto k) const {
+    assert(k >= 0);
+    mint61 res(1);
+    mint61 mul = *this;
+    while (k) {
+      if (k & 1) res *= mul;
+      k >>= 1;
+      if (k) mul *= mul;
+    }
+    return res;
+  }
+  constexpr mint61 inv() const { return (*this).pow(mod - 2); }
 };
 
 std::mt19937 RNG(std::chrono::system_clock::now().time_since_epoch().count());
@@ -52,9 +64,14 @@ const mint61 B = mint61::raw(RULL(1, mint61::mod));
 
 constexpr int MXSIZE = 500010;
 mint61 powB[MXSIZE + 1];
+mint61 invB[MXSIZE + 1];
 auto init_Bs = [] {
-  powB[0] = mint61::raw(1);
-  for (int i = 0; i < MXSIZE; i++) powB[i + 1] = powB[i] * B;
+  powB[0] = invB[0] = mint61(1);
+  invB[1] = B.inv();
+  for (int i = 0; i < MXSIZE; i++) {
+    powB[i + 1] = powB[i] * B;
+    invB[i + 1] = invB[i] * invB[1];
+  }
   return false;
 }();
 
